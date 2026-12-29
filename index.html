@@ -53,11 +53,6 @@ textarea{resize:vertical;line-height:1.7}
 #big.on{opacity:1}
 #big b{display:block;font:500 clamp(120px,24vh,220px)/1 "Cormorant Garamond",serif;font-variant-numeric:lining-nums}#big b:empty{display:none}
 #big span{font:300 clamp(34px,5vw,62px)/1.5 var(--thai)}
-dialog{border:0;padding:26px 26px 22px;background:var(--paper);color:var(--ink);width:min(480px,calc(100vw - 28px));max-height:calc(100dvh - 32px);border-radius:24px;box-shadow:0 30px 90px #0008;overscroll-behavior:contain}
-dialog::backdrop{background:#070c20a6}
-dialog form{display:grid;gap:16px;margin-top:16px}.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-#note{font-size:14px;color:var(--soft);margin:0}dialog .go{margin:0}
-.row{display:flex;justify-content:space-between}.text{padding:0 4px;text-decoration:underline;text-underline-offset:4px;font-size:15px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 [hidden]{display:none!important}
 @media(max-width:760px){header{inset:max(12px,env(safe-area-inset-top)) 12px auto}nav button{padding:0 14px}
@@ -68,30 +63,22 @@ dialog form{display:grid;gap:16px;margin-top:16px}.duo{display:grid;grid-templat
 </head>
 <body>
 <div id="stage"><canvas id="c" aria-hidden="true"></canvas></div>
-<header><div id="brand">2027<span id="who"></span></div><nav><button id="mute" aria-pressed="false">ปิดเสียง</button><button id="toedit">แต่งการ์ด</button></nav></header>
+<header><div id="brand">2027<span id="who"></span></div><nav><button id="mute" aria-pressed="false">ปิดเสียง</button></nav></header>
 <div id="big" aria-hidden="true"><b></b><span></span></div>
 <main id="panel"><ol id="steps"><li>ข้ามปี</li><li>จดหมาย</li><li>ขอพร</li></ol><div id="body"></div></main>
 <div id="say" class="sr" role="status"></div>
-<dialog id="edit" aria-labelledby="et"><h2 id="et">แต่งการ์ด</h2><form id="form">
-<div class="duo"><label>ถึง<input type="text" id="f-to" maxlength="40" autocomplete="off"></label><label>จาก<input type="text" id="f-from" maxlength="40" autocomplete="off"></label></div>
-<label>จดหมาย<textarea id="f-msg" rows="8" maxlength="3000"></textarea></label>
-<p id="note">ข้อความทั้งหมดอยู่ในลิงก์ ใครมีลิงก์ก็เปิดอ่านได้</p>
-<button type="button" class="go" id="link">คัดลอกลิงก์ส่งให้เขา</button><input id="url" readonly hidden aria-label="ลิงก์การ์ด">
-<div class="row"><button type="button" class="text" id="reset">กลับเป็นค่าเริ่มต้น</button><button class="text">ดูการ์ด</button></div>
-</form></dialog>
 <script type="module">
 /* ---------- ข้อมูลการ์ด ---------- */
-const $=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion:reduce)').matches,YEAR=2027,KEY='ny-card-2',PUB='https://tanawic.github.io/newyear-2027/';
-const BASE={to:'เธอ',from:'เรา',canEdit:true,msg:'ขอบคุณที่อยู่ด้วยกันมาทั้งปี ทั้งวันที่หัวเราะจนปวดท้อง และวันที่เหนื่อยจนไม่อยากคุยกับใคร\n\nปีหน้ายังอยากกินข้าวด้วยกัน อยากไปในที่ที่เรายังไม่เคยไป และอยากเป็นคนแรกที่เธอเล่าเรื่องดีๆ ให้ฟัง\n\nสวัสดีปีใหม่นะ'};
+const $=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion:reduce)').matches,YEAR=2027;
+const BASE={to:'เธอ',from:'เรา',msg:'ขอบคุณที่อยู่ด้วยกันมาทั้งปี ทั้งวันที่หัวเราะจนปวดท้อง และวันที่เหนื่อยจนไม่อยากคุยกับใคร\n\nปีหน้ายังอยากกินข้าวด้วยกัน อยากไปในที่ที่เรายังไม่เคยไป และอยากเป็นคนแรกที่เธอเล่าเรื่องดีๆ ให้ฟัง\n\nสวัสดีปีใหม่นะ'};
 const CAP={to:40,from:40,msg:3000},clean=(o,x={})=>{const c={...BASE,...x};for(const k in CAP)if(typeof o?.[k]==='string')c[k]=o[k].slice(0,CAP[k]);return c};
-let cfg={...BASE},broken=false,url=PUB,turn=0,stage='start',scene3=null;
-// ลิงก์ส่งการ์ด: ข้อความอยู่หลัง # ซึ่งไม่ถูกส่งขึ้นเซิร์ฟเวอร์ ตัวท้าย E ใช้เช็กว่าลิงก์ถูกตัดหรือไม่
+let cfg={...BASE},broken=false,stage='start',scene3=null;
+// ลิงก์ที่มีข้อความเฉพาะคนอยู่หลัง # (ไม่ถูกส่งขึ้นเซิร์ฟเวอร์) ตัวท้าย E ใช้เช็กว่าลิงก์ถูกตัดหรือไม่
 const pipe=async(b,S)=>new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new S('deflate-raw'))).arrayBuffer());
-async function pack(){const o={};for(const k in CAP)o[k]=cfg[k];let b=new TextEncoder().encode(JSON.stringify(o)),z='p';try{b=await pipe(b,CompressionStream);z='z'}catch{}let t='';for(const v of b)t+=String.fromCharCode(v);return PUB+'#c='+z+btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'')+'E'}
-async function unpack(h){if(!h.endsWith('E'))throw 0;let b=Uint8Array.from(atob(h.slice(1,-1).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));if(h[0]==='z')b=await pipe(b,DecompressionStream);return clean(JSON.parse(new TextDecoder().decode(b)),{canEdit:false})}
+async function unpack(h){if(!h.endsWith('E'))throw 0;let b=Uint8Array.from(atob(h.slice(1,-1).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));if(h[0]==='z')b=await pipe(b,DecompressionStream);return clean(JSON.parse(new TextDecoder().decode(b)))}
 {const h=location.hash.match(/^#c=(.+)/)?.[1];
- if(h)try{cfg=await unpack(h)}catch{cfg={...BASE,canEdit:false};broken=true}
- else try{cfg=clean(JSON.parse(localStorage.getItem(KEY)||localStorage.getItem('ny-card-1')))}catch{}}
+ if(h)try{cfg=await unpack(h)}catch{cfg={...BASE};broken=true}
+}
 addEventListener('hashchange',()=>location.reload());
 
 /* ---------- เสียง ---------- */
@@ -109,7 +96,7 @@ const el=(t,o={},...k)=>{const e=Object.assign(document.createElement(t),o);e.ap
 let run=0,wish='',launched=false;
 function step(n,h,...k){[...$('steps').children].forEach((e,i)=>{e.classList.toggle('ok',i<n);i===n?e.setAttribute('aria-current','step'):e.removeAttribute('aria-current')});const t=el('h2',{textContent:h,tabIndex:-1});$('body').replaceChildren(t,...k.filter(Boolean));$('panel').scrollTop=0;open(true);if(stage!=='start')t.focus({preventScroll:true})}
 function open(v){$('panel').classList.toggle('off',!v);scene3?.frame()}
-function words(){$('who').textContent=cfg.from?`การ์ดจาก ${cfg.from}`:'การ์ดปีใหม่';$('toedit').hidden=!cfg.canEdit}
+function words(){$('who').textContent=cfg.from?`การ์ดจาก ${cfg.from}`:'การ์ดปีใหม่'}
 function begin(){run++;stage='start';launched=false;$('big').classList.remove('on');scene3?.reset();
  broken?step(0,'ลิงก์มาไม่ครบ',txt('ลองขอลิงก์ใหม่จากคนที่ส่งมาอีกครั้งนะ')):step(0,cfg.to?`${cfg.to} มาดูพลุด้วยกันไหม`:'มาดูพลุด้วยกันไหม',txt('อีกไม่กี่วินาทีก็ปีใหม่แล้ว'),btn('นับถอยหลัง',midnight))}
 async function midnight(){if(stage!=='start')return;const me=++run,ok=()=>me===run;stage='count';wake();open(false);const B=$('big').firstChild,S=$('big').lastChild;S.textContent='';$('big').classList.add('on');scene3?.show(0);
@@ -124,14 +111,6 @@ function done(){stage='done';const s=btn(cfg.from?`ส่งคำขอให�
   try{await navigator.clipboard.writeText(text);s.textContent='คัดลอกแล้ว ไปวางในแชตได้เลย'}catch{s.textContent='คัดลอกไม่ได้ ลองพิมพ์ในแชตแทน'}});
  step(3,'คำขอขึ้นไปถึงฟ้าแล้ว',txt(`“${wish}”`,'msg'),s,btn('อ่านจดหมายอีกครั้ง',letter,'go lite'))}
 
-/* ---------- แต่งการ์ด ---------- */
-function save(){words();relink();try{const{canEdit,...o}=cfg;localStorage.setItem(KEY,JSON.stringify(o))}catch{}}
-async function relink(){const k=++turn,u=await pack();if(k===turn){url=u;$('url').value=u;$('link').textContent='คัดลอกลิงก์ส่งให้เขา'}}
-function fill(){for(const k in CAP)$('f-'+k).value=cfg[k];relink()}
-for(const k in CAP)$('f-'+k).oninput=e=>{cfg[k]=e.target.value;save()};
-$('toedit').onclick=()=>{fill();$('edit').showModal()};$('form').onsubmit=e=>{e.preventDefault();$('edit').close()};$('edit').onclose=()=>{if(stage==='start')begin();if(stage==='letter')letter()};
-$('reset').onclick=()=>{cfg={...BASE};save();fill()};
-$('link').onclick=async()=>{try{await navigator.clipboard.writeText(url);$('link').textContent='คัดลอกลิงก์แล้ว';$('url').hidden=true}catch{$('url').hidden=false;$('url').select();$('link').textContent='คัดลอกเองจากช่องด้านล่าง'}};
 words();begin();
 
 /* ---------- ฉาก ---------- */
