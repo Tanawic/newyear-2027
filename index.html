@@ -97,10 +97,9 @@ const GOLD=[[255,232,165],[255,146,66]],PINK=[[255,205,216],[244,112,152]];
 function start(){run++;stage='start';scene?.play('idle');foot();panel();if(broken)panel(el('h1',{textContent:'ลิงก์มาไม่ครบ'}),el('p',{textContent:'ลองขอลิงก์ใหม่จากคนที่ส่งมาอีกครั้งนะ'}))}
 // เล่นฉาก พอใกล้จบค่อยมีปุ่มไปต่อ
 async function act(name){const me=++run,F=name==='fire',total=F?END:10,ready=F?HOLD-.7:9.2;stage=name;document.body.dataset.s=name;$('hny').classList.remove('on');foot();panel();$('say').textContent=F?'พลุกำลังขึ้น':'ดอกไม้กำลังบาน';scene?.play(name);if(F&&cfg.to){$('hny').textContent=`ถึง ${cfg.to}`;$('hny').classList.add('on')}
- const t0=performance.now(),booms=F?[2.2,3.2,3.6,4.1,5.2,5.6,6.1,...SHELLS.map(s=>s.t)]:[];let b=0,offered=false,hny=false,named=F;
+ const t0=performance.now(),booms=F?[2.2,3.2,3.6,4.1,5.2,5.6,6.1,...SHELLS.map(s=>s.t)]:[];let b=0,offered=false,named=F;
  for(;;){if(me!==run)return;const t=!scene?total:scene.time?.()??(performance.now()-t0)/1000;if(named&&t>2){named=false;$('hny').classList.remove('on')}
   while(b<booms.length&&booms[b]<=t){if(t-booms[b]<.5)thud(b?.6:1.5);b++}
-  if(F&&!hny&&t>=YEAR_AT+.6){hny=true;$('hny').textContent='Happy New Year';$('hny').classList.add('on');$('say').textContent='Happy New Year 2027';}
   if(!offered&&t>=ready){offered=true;await fonts;if(me!==run)return;const x=F?glyphBtn('แตะ รับดอกไม้','2027',GOLD,()=>act('grow')):glyphBtn('แตะ อ่านจดหมาย','tulip',PINK,letter);foot(x);$('say').textContent=F?'มีปุ่มรับดอกไม้':'มีปุ่มอ่านจดหมาย'}
   if(t>=total)return;await wait(60)}}
 const HEART='M50 97C14 70 2 48 2 29A24 24 0 0 1 50 20A24 24 0 0 1 98 29C98 48 86 70 50 97z';
@@ -153,15 +152,15 @@ async function letter(){const me=++run,live=()=>me===run;stage='letter';document
 
 /* ---------- ฉาก: วาดภาพย่อ แล้วแปลงทุกช่องเป็นตัวอักษร ---------- */
 const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},lerp=(a,b,u)=>a+(b-a)*u,sat=u=>Math.min(1,Math.max(0,u)),ss=(a,b,x)=>{x=sat((x-a)/(b-a));return x*x*(3-2*x)};
-// พลุ 7 ชุด กับคำ G♥♥D ก่อนชุดสุดท้าย (วินาที): 0 ลูกยักษ์ / 11 สองสี วงแหวน หัวใจ / 20 ต้นปาล์มทอง / 28 เบญจมาศหางยาวเปลี่ยนสี / 36 แตกซ้อนแตก / 44 ไล่จากซ้ายไปขวา ปลายกะพริบ / 52 เขียนคำ G♥♥D / 58 พลุพัด พวงทอง 2027
-// [เวลาแตก, x, y, รัศมี, สี, แบบ] แบบ 0=กลม 1=วงแหวน 2=พวงทอง 3=หัวใจ 4=สองชั้นสองสี 5=ปาล์ม 6=เบญจมาศ 7=กะพริบ 8=ตัว G 9=แตกซ้อน 10=ตัว D 11=หัวใจเต็มดวง
-const LAST=58,DRONE=70.2,HOLD=77.5,END=HOLD+6,YEAR_AT=65.4,SHELLS=[[11.6,-.5,.38,.52,1,4],[12.5,.52,.5,.52,2,4],[13.5,0,.8,.56,4,4],[14.7,-.58,.72,.4,6,1],[15,.55,.72,.38,5,1],[15.3,0,.3,.42,0,1],[17,0,.5,.8,5,3],[17.7,-.62,.86,.26,1,0],[17.9,.62,.86,.26,1,0],
+// พลุ 7 ชุด กับคำ G♥♥D ก่อนชุดสุดท้าย (วินาที): 0 ลูกยักษ์ / 11 สองสี หัวใจ / 20 ต้นปาล์มทอง / 28 เบญจมาศหางยาวเปลี่ยนสี / 36 แตกซ้อนแตก / 44 ไล่จากซ้ายไปขวา ปลายกะพริบ / 52 เขียนคำ G♥♥D / 58 พลุพัด พวงทอง 2027
+// [เวลาแตก, x, y, รัศมี, สี, แบบ] แบบ 0=กลม 2=พวงทอง 3=หัวใจ 4=สองชั้นสองสี 5=ปาล์ม 6=เบญจมาศ 7=กะพริบ 8=ตัว G 9=แตกซ้อน 10=ตัว D 11=หัวใจเต็มดวง
+const LAST=58,DRONE=70.2,HOLD=77.5,END=HOLD+6,YEAR_AT=65.4,SHELLS=[[11.6,-.5,.38,.52,1,4],[12.5,.52,.5,.52,2,4],[13.5,0,.8,.56,4,4],[14.7,-.58,.72,.4,6,0],[15,.55,.72,.38,5,0],[15.3,0,.3,.42,0,4],[17,0,.5,.8,5,3],[17.7,-.62,.86,.26,1,0],[17.9,.62,.86,.26,1,0],
  [20.9,-.55,.3,.55,0,5],[21.4,.55,.35,.55,0,5],[22.3,0,.7,.75,0,5],[23.4,-.6,.75,.5,3,5],[23.7,.6,.75,.5,5,5],[24.6,0,.35,.62,0,5],
  [28.8,-.42,.5,.6,1,6],[29.9,.42,.62,.6,2,6],[31.2,0,.75,.75,5,6],[32.6,-.58,.72,.4,3,0],[32.8,.58,.72,.4,4,0],[33.8,0,.45,.72,6,6],
  [36.8,-.4,.5,.62,2,9],[38.2,.42,.6,.62,5,9],[39.8,0,.6,.85,0,9],[41.2,-.6,.4,.3,6,0],[41.4,.6,.4,.3,3,0],
  [44.8,-.6,.4,.42,2,7],[45.2,-.2,.72,.42,4,7],[45.6,.2,.72,.42,5,7],[46,.6,.4,.42,1,7],[47.5,0,.6,.85,3,4],[49.2,-.5,.72,.5,6,7],[49.5,.5,.72,.5,5,7],[50.4,0,.42,.6,0,7],
  [53.8,-.69,.6,.235,0,8],[54.2,-.235,.6,.215,1,11],[54.6,.235,.6,.215,5,11],[55,.69,.6,.235,0,10],
- [60.3,-.6,.62,.36,2,0],[60.6,.6,.7,.36,3,0],[60.9,-.15,.95,.38,5,0],[61.2,.3,.45,.34,6,0],[61.5,-.4,.3,.34,4,0],[61.8,.1,.7,.4,1,0],[62.9,-.5,.72,.85,0,2],[63.3,.5,.78,.85,0,2],[63.8,0,1,1,0,2],[67,-.62,.95,.36,5,4],[67.7,.62,.95,.36,2,4],[68.6,0,.84,.38,4,1]].map(([t,x,y,r,c,k])=>({t,x,y,r,c,k}));
+ [60.3,-.6,.62,.36,2,0],[60.6,.6,.7,.36,3,0],[60.9,-.15,.95,.38,5,0],[61.2,.3,.45,.34,6,0],[61.5,-.4,.3,.34,4,0],[61.8,.1,.7,.4,1,0],[62.9,-.5,.72,.85,0,2],[63.3,.5,.78,.85,0,2],[63.8,0,1,1,0,2],[67,-.62,.95,.36,5,4],[67.7,.62,.95,.36,2,4],[68.6,0,.84,.38,4,4]].map(([t,x,y,r,c,k])=>({t,x,y,r,c,k}));
 function build(THREE,broke){THREE.ColorManagement.enabled=false;
 let dead=false;const cv=$('c'),R=new THREE.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance'});R.outputColorSpace=THREE.LinearSRGBColorSpace;R.toneMapping=THREE.NoToneMapping;R.autoClear=true;R.setClearColor(0,0);
 const fail=slow=>{slow=slow===true;if(dead)return;dead=true;R.dispose();broke(slow)};cv.addEventListener('webglcontextlost',fail);R.debug.onShaderError=(g,p,v,f)=>{console.warn('shader',g.getProgramInfoLog(p),g.getShaderInfoLog(v),g.getShaderInfoLog(f));setTimeout(fail)};
@@ -201,7 +200,6 @@ for(let i=0;i<260;i++){const a=q()*6.283,r=Math.sqrt(q())*.98,y=Math.sqrt(1-r*r)
 for(let i=0;i<150;i++){const a=q()*6.283,r=Math.sqrt(q());for(let j=0;j<6;j++)add([Math.cos(a)*r,Math.sin(a)*r*.6,0],[Math.cos(a)*.1,0,0],[8.3+(i%19)*.07,3+(i%5)*.4,.8,.5],mul(SILVER,j?.6*(1-j/6):1.8),[j*.05,j?1:1.7,.6])}
 for(const s of SHELLS){rocket(s.x,s.y,s.t,.7);const c=PAL[s.c],o={tr:9,lag:.035,life:2.4,k:3.2,s:1.5};
  if(s.k===0)ball(s.x,s.y,s.r,s.t,170,mul(c,1.2),o);
- if(s.k===1){ball(s.x,s.y,s.r,s.t,96,mul(c,1.4),{...o,tr:8,k:3,ring:1});ball(s.x,s.y,s.r*.42,s.t,110,mul(SILVER,.9),o)}
  if(s.k===2)ball(s.x,s.y,s.r,s.t,150,PAL[0],{tr:26,lag:.055,life:4.6,k:2.1,g:.4,s:1.4});
  // รูปทรง: ให้ฟังก์ชันคืนจุดบนเส้นรอบรูป แล้วระเบิดออกไปเป็นรูปนั้น
  const draw=(n,fn,c,k=3)=>{for(let i=0;i<n;i++){const[X0,Y]=fn(i/n*6.283,i),z=s.r*(1-(i%3)*.05);for(let j=0;j<9;j++)add([s.x,s.y,0],[X0*z*k,Y*z*k,0],[s.t,3,k,.05],mul(c,(1-j/9)*(j?1:2.2)),[j*.04,j?1:1.8,.12])}};
@@ -233,7 +231,7 @@ const S1=new THREE.Scene();S1.add(bg,sparks);
  [['G',76],['',228],['',372],['D',524]].forEach(([t,X0],i)=>scan(X0,190,148,t?[1,.93,.74]:PAL[i===1?1:5],()=>{if(t)x.fillText(t,X0,305);else{x.save();x.translate(X0-62,188);x.scale(1.24,1.2);x.fill(new Path2D(HEART));x.restore()}}));
  const g=new THREE.BufferGeometry();for(const[k,a,n]of[['position',at,3],['aF',from,2],['aC',col,3],['aR',rnd,2]])g.setAttribute(k,new THREE.Float32BufferAttribute(a,n));
  const m=new THREE.Points(g,glow(fu,`attribute vec2 aF,aR;attribute vec3 aC;uniform float uT,uGy,uPx,uYs;uniform vec2 uC,uS;varying vec3 vC;void main(){float s=uT-${DRONE.toFixed(1)}-aR.x*.9;vC=vec3(0.);gl_PointSize=1.;gl_Position=vec4(9.,9.,9.,1.);if(s<0.)return;
-  float a=smoothstep(0.,2.6,s),b=smoothstep(2.3,5.9,s),w=1.0472*uT;vec2 c=vec2(0.,.44*uYs),p=mix(vec2(aF.x*1.25,uGy),c*.6+aF,a);p=mix(p,c+position.xy*(uYs<1.2?1.2:1.),b);p.x+=sin(b*3.1416)*(aR.y-.5)*.22;p+=.0042*vec2(sin(w+aR.x*6.28),sin(w*2.+aR.y*6.28))*(1.+3.*(1.-b));
+  float a=smoothstep(0.,2.6,s),b=smoothstep(2.3,5.9,s),w=1.0472*uT;vec2 c=vec2(0.,uYs<1.2?.1:.3),p=mix(vec2(aF.x*1.25,uGy),c*.6+aF,a);p=mix(p,c+position.xy*(uYs<1.2?1.2:1.),b);p.x+=sin(b*3.1416)*(aR.y-.5)*.22;p+=.0042*vec2(sin(w+aR.x*6.28),sin(w*2.+aR.y*6.28))*(1.+3.*(1.-b));
   vC=aC*smoothstep(0.,.5,s)*(.8+.9*b)*(1.+.16*sin(w*3.+aR.y*6.28));gl_Position=vec4(uC+p*uS,0.,1.);gl_PointSize=max(1.,1.4*uPx);}`,'varying vec3 vC;void main(){gl_FragColor=vec4(vC,0.);}'));m.frustumCulled=false;S1.add(m)}
 // สะพานขึงกลางคืน
 function bridge(w,h){const c=el('canvas',{width:w,height:h}),x=c.getContext('2d'),r=rng(8),hz=h*.865,dk=hz-h*.022,sp=Math.min(w*.32,h*.62),th=h*.17,m=w/2;x.fillStyle='#000';x.fillRect(0,0,w,h);
