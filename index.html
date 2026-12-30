@@ -312,7 +312,7 @@ start();
 const FILM={fire:HOLD,grow:14};
 function film(){const v=$('v');let m='',seen=0,src='';$('stage').classList.add('film');const go=()=>v.play().catch(e=>{if(e.name==='NotAllowedError')foot(btn('แตะเพื่อเล่น',()=>{foot();v.play()},'sub'))}),
  // แนวตั้งกับแนวนอนใช้คนละไฟล์
- load=()=>{const n=`${m}-${$('stage').clientWidth<$('stage').clientHeight*.8?'tall':'wide'}.mp4?16`;if(n===src)return false;v.src=src=n;return true};
+ load=()=>{const n=`${m}-${$('stage').clientWidth<$('stage').clientHeight*.8?'tall':'wide'}.mp4?17`;if(n===src)return false;v.src=src=n;return true};
  v.muted=true;v.onerror=()=>{scene=null;$('stage').classList.remove('film');$('stage').classList.add('flat')};v.onended=()=>{seen=99;v.currentTime=FILM[m];go()};
  const fit=()=>{if(!m)return;const t=v.currentTime;if(load()){v.addEventListener('loadedmetadata',()=>{v.currentTime=t},{once:true});go()}};addEventListener('resize',fit);
  return{play(n){if(n==='idle')return;m=n;seen=0;if(!load())v.currentTime=0;go()},at(s){v.currentTime=s},time:()=>Math.max(seen,v.currentTime),fit}}
