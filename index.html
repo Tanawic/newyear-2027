@@ -45,9 +45,9 @@ h1{font-weight:500;font-size:clamp(24px,3vw,32px);line-height:1.5;margin-top:6px
 .text{position:absolute;inset:10px 10px auto;padding:10px 16px 14px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;outline:0}.text::-webkit-scrollbar{display:none}.text .h{font-size:23px;margin:0 0 6px;color:#a3243f}.text .m{font-size:17px;line-height:1.85;white-space:pre-wrap;overflow-wrap:anywhere}.text .s{text-align:right;margin-top:10px!important;color:#a3243f;font-weight:500}.rest{opacity:0}
 .caret{display:inline-block;width:2px;height:1.15em;margin:0 -2px 0 0;vertical-align:-.2em;background:#a3243f;animation:blink 1s steps(2) infinite}@keyframes blink{50%{opacity:0}}
 /* จอกว้าง: ช่อดอกไม้อยู่กลางจอ ลดลงมาให้พ้นแถบเพลง */
-@media(min-aspect-ratio:1/1){body{--dx:.07;--dy:.06;--z:.9}body[data-s=letter] #v{transform:translate(7%,6%) scale(.9)}
- body[data-s=grow]{--dx:-.012}body[data-s=grow] #v{transform:translate(-1.2%,6%) scale(.9)}}
-@media(min-aspect-ratio:1/1) and (max-height:520px){body[data-s=grow]{--dy:.1;--z:.78}body[data-s=grow] #v{object-fit:contain;transform:translate(-1.2%,7%) scale(.86)}}
+@media(min-aspect-ratio:1/1){body{--dx:.07;--dy:.06;--z:.9}
+ body[data-s=grow]{--dx:-.012}}
+@media(min-aspect-ratio:1/1) and (max-height:520px){body[data-s=grow]{--dy:.1;--z:.78}body[data-s=grow] #v{object-fit:contain;transform:translateY(3%) scale(.87)}}
 @media(max-aspect-ratio:1/1){body[data-s=grow]{--dx:-.03}body[data-s=grow] #v{transform:translateX(-3%)}}
 body.letter:not([data-s=letter]){grid-template-rows:0 1fr}.letter:not([data-s=letter]) #panel{padding-top:20dvh}
 @media(max-width:860px){body[data-s=letter]{--dx:0;--dy:0;--z:1}body[data-s=letter] #v{transform:none}}
@@ -312,7 +312,7 @@ start();
 const FILM={fire:HOLD,grow:14};
 function film(){const v=$('v');let m='',seen=0,src='';$('stage').classList.add('film');const go=()=>v.play().catch(e=>{if(e.name==='NotAllowedError')foot(btn('แตะเพื่อเล่น',()=>{foot();v.play()},'sub'))}),
  // แนวตั้งกับแนวนอนใช้คนละไฟล์
- load=()=>{const n=`${m}-${$('stage').clientWidth<$('stage').clientHeight*.8?'tall':'wide'}.mp4`;if(n===src)return false;v.src=src=n;return true};
+ load=()=>{const n=`${m}-${$('stage').clientWidth<$('stage').clientHeight*.8?'tall':'wide'}.mp4?16`;if(n===src)return false;v.src=src=n;return true};
  v.muted=true;v.onerror=()=>{scene=null;$('stage').classList.remove('film');$('stage').classList.add('flat')};v.onended=()=>{seen=99;v.currentTime=FILM[m];go()};
  const fit=()=>{if(!m)return;const t=v.currentTime;if(load()){v.addEventListener('loadedmetadata',()=>{v.currentTime=t},{once:true});go()}};addEventListener('resize',fit);
  return{play(n){if(n==='idle')return;m=n;seen=0;if(!load())v.currentTime=0;go()},at(s){v.currentTime=s},time:()=>Math.max(seen,v.currentTime),fit}}
