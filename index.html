@@ -27,10 +27,7 @@ body{background:#000;color:var(--ink);font:400 16px/1.7 "IBM Plex Sans Thai","No
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px;padding:0;touch-action:manipulation}
 :focus-visible{outline:1px solid #ffffff80;outline-offset:4px;border-radius:8px}h1:focus-visible{outline:0}
 #foot{position:absolute;z-index:2;inset:auto 0 max(3.2dvh,env(safe-area-inset-bottom));display:flex;justify-content:center;pointer-events:none}#foot>*{pointer-events:auto}
-.glyph{position:relative;display:flex;align-items:center;gap:10px;padding:4px 18px 4px 12px;border:1.5px solid currentColor;border-radius:20px;background:#0a0a0ce8;box-shadow:0 0 26px -6px currentColor;transition:background .2s,transform .15s;animation:rise .9s both}.glyph:hover{background:#1c1a1ff2}.glyph:active{transform:scale(.97)}.glyph canvas{display:block;max-width:60vw;object-fit:contain}
-.glyph::after{content:"";position:absolute;inset:-1.5px;border-radius:20px;border:1.5px solid currentColor;animation:ring 2.2s ease-out infinite;pointer-events:none}
-.tap{position:relative;display:grid;justify-items:center;font-size:14px;line-height:1.3;font-weight:500}.tap svg{animation:press 2.2s ease-in-out infinite;transform-origin:50% 90%}.tap i{position:absolute;top:-3px;left:50%;width:18px;height:18px;margin-left:-10px;border:1.5px solid currentColor;border-radius:50%;opacity:0;animation:hit 2.2s ease-out infinite}
-@keyframes ring{0%,30%{opacity:.8;transform:none}100%{opacity:0;transform:scale(1.09,1.28)}}@keyframes press{0%,55%,100%{transform:none}25%{transform:translateY(4px) scale(.92)}}@keyframes hit{0%,22%{opacity:0;transform:scale(.4)}32%{opacity:1}70%,100%{opacity:0;transform:scale(1.7)}}@keyframes rise{from{opacity:0;translate:0 14px}}
+.glyph{display:block;padding:10px 22px;border:0;background:radial-gradient(closest-side,#000f 55%,#000b 78%,#0000);transition:transform .15s}.glyph:active{transform:scale(.96)}.glyph canvas{display:block;max-width:88vw;object-fit:contain}
 .sub{color:var(--soft);font-size:15px;padding:0 18px}.sub:hover{color:var(--ink)}
 #panel{display:none;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 26px 28px}#panel[data-on]{display:block}
 .letter{grid-template-rows:42dvh minmax(0,1fr)}
@@ -42,7 +39,7 @@ h1{font-weight:500;font-size:clamp(24px,3vw,32px);line-height:1.5;margin-top:6px
 @media(max-aspect-ratio:1/1),(max-width:860px){.letter #tune{top:auto;bottom:max(10px,env(safe-area-inset-bottom));width:min(290px,calc(100vw - 24px));left:50%;transform:translateX(-50%)}.letter:has(#tune.on) #panel{margin-bottom:98px;padding-bottom:14px}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(min-width:861px) and (min-aspect-ratio:1/1){.letter{grid-template:minmax(0,1fr)/minmax(0,1.25fr) minmax(0,1fr)}#panel{padding:12dvh 6vw 40px 2vw}#panel>*{margin-left:0;max-width:500px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}.glyph,.glyph::after,.tap svg,.tap i{animation:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
@@ -94,18 +91,20 @@ async function act(name){const me=++run,F=name==='fire',total=F?END:10,ready=F?E
  for(;;){if(me!==run)return;const t=!scene?total:scene.time?.()??(performance.now()-t0)/1000;if(named&&t>2){named=false;$('hny').classList.remove('on')}
   while(b<booms.length&&booms[b]<=t){if(t-booms[b]<.5)thud(b?.6:1.5);b++}
   if(F&&!hny&&t>=YEAR_AT+.6){hny=true;$('hny').textContent='สวัสดีปีใหม่';$('hny').classList.add('on');$('say').textContent='สวัสดีปีใหม่ 2027';}
-  if(!offered&&t>=ready){offered=true;await fonts;if(me!==run)return;const x=F?glyphBtn('รับดอกไม้','2027',GOLD,()=>act('grow')):glyphBtn('อ่านจดหมาย','tulip',PINK,letter);foot(x);$('say').textContent=F?'มีปุ่มรับดอกไม้':'มีปุ่มอ่านจดหมาย'}
+  if(!offered&&t>=ready){offered=true;await fonts;if(me!==run)return;const x=F?glyphBtn('แตะ รับดอกไม้','2027',GOLD,()=>act('grow')):glyphBtn('แตะ อ่านจดหมาย','tulip',PINK,letter);foot(x);$('say').textContent=F?'มีปุ่มรับดอกไม้':'มีปุ่มอ่านจดหมาย'}
   if(t>=total)return;await wait(60)}}
 /* ---------- ปุ่มที่เขียนด้วยตัวอักษร ---------- */
 // ตัวอักษรเล็กๆ ปลิวมาเรียงเป็นคำ แล้ววิบวับรอให้กด
-const tap=()=>{const s=el('span',{className:'tap'});s.innerHTML='<svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17V8.500a2.200 2.200 0 0 1 4.400 0V15l6.200 1.300a3 3 0 0 1 2.400 3.200l-.5 4.500a4 4 0 0 1-4 3.500h-4.300a4 4 0 0 1-3.200-1.600L8.300 19.700a2 2 0 0 1 3-2.600z"/></svg><i></i>แตะ';return s};
-function glyphBtn(text,word,[c1,c2],onclick){const tone=`rgb(${c1})`;const d=Math.min(devicePixelRatio||1,3),cw=d<1.5?3:Math.round(1.7*d)/d,ch=cw*1.45,F=d<1.5?60:36,font=(s)=>`500 ${s}px "IBM Plex Sans Thai","Noto Sans Thai",sans-serif`,m=el('canvas').getContext('2d',{willReadFrequently:true});m.font=font(F);
- const w=m.measureText(text).width+F*.5,h=F*1.75,n=Math.ceil(w/cw),k=Math.ceil(h/ch),cv=el('canvas',{width:n*cw*d|0,height:k*ch*d|0}),b=el('button',{className:'glyph',ariaLabel:text,onclick},cv,tap()),x=cv.getContext('2d');cv.style.width=n*cw+'px';cv.style.height=k*ch+'px';
- const Q=3;m.canvas.width=n*Q;m.canvas.height=k*Q;m.scale(Q/cw,Q/ch);m.font=font(F);m.textBaseline='alphabetic';m.fillStyle='#fff';m.fillText(text,F*.25,F*1.22);const px=m.getImageData(0,0,n*Q,k*Q).data,P=[];
- for(let j=0;j<k;j++)for(let i=0;i<n;i++){let a=0;for(let v=0;v<Q;v++)for(let u=0;u<Q;u++)a+=px[((j*Q+v)*n*Q+i*Q+u)*4+3];a/=255*Q*Q;if(a>.22)P.push([i,j,Math.min(1,a*1.25),Math.random(),Math.random()])}
- const mix=u=>`rgb(${c1.map((v,i)=>v+(c2[i]-v)*u|0)})`,t0=performance.now();let hot=0,over=false;b.onpointerenter=()=>{over=true};b.onpointerleave=()=>{over=false};x.textAlign='center';x.textBaseline='middle';x.setTransform(d,0,0,d,0,0);
+// มือชี้ วาดเป็นตัวอักษรแบบเดียวกับคำบนปุ่ม
+const HAND='M10.500 19V5.500a2.700 2.700 0 0 1 5.400 0V13.500l6.600 1.400a3.600 3.600 0 0 1 2.800 4l-.8 5.800a5 5 0 0 1-5 4.300h-4.300a5 5 0 0 1-3.900-1.900L4.600 19.600a2.500 2.500 0 0 1 3.700-3.300z'
+function glyphBtn(text,word,[c1,c2],onclick){const d=Math.min(devicePixelRatio||1,3),cw=d<1.5?3:Math.round(1.7*d)/d,ch=cw*1.45,F=d<1.5?52:36,font=(s)=>`500 ${s}px "IBM Plex Sans Thai","Noto Sans Thai",sans-serif`,m=el('canvas').getContext('2d',{willReadFrequently:true});m.font=font(F);
+ const tw0=m.measureText(text).width,w=tw0+F*1.95,hx=tw0+F*.42,hs=F*1.22/30,tip=[hx+13.2*hs,F*.36+3*hs],h=F*1.75,n=Math.ceil(w/cw),k=Math.ceil(h/ch),cv=el('canvas',{width:n*cw*d|0,height:k*ch*d|0}),b=el('button',{className:'glyph',ariaLabel:text,onclick},cv),x=cv.getContext('2d');cv.style.width=n*cw+'px';cv.style.height=k*ch+'px';
+ const Q=3;m.canvas.width=n*Q;m.canvas.height=k*Q;m.scale(Q/cw,Q/ch);m.font=font(F);m.textBaseline='alphabetic';m.fillStyle='#fff';m.fillText(text,F*.25,F*1.22);const pic=()=>m.getImageData(0,0,n*Q,k*Q).data;m.translate(hx,F*.36);m.scale(hs,hs);m.lineWidth=2.5;m.lineJoin='round';m.strokeStyle='#fff';m.stroke(new Path2D(HAND));const px=pic(),P=[],RG=[],cut=(tw0+F*.35)/cw;
+ for(let j=0;j<k;j++)for(let i=0;i<n;i++){let a=0;for(let v=0;v<Q;v++)for(let u=0;u<Q;u++)a+=px[((j*Q+v)*n*Q+i*Q+u)*4+3];a/=255*Q*Q;if(a>.22)P.push([i,j,Math.min(1,a*1.25),Math.random(),Math.random(),i>cut]);else{const D=Math.hypot((i+.5)*cw-tip[0],(j+.5)*ch-tip[1])/F;if(D<.62&&D>.1&&(j+.5)*ch<tip[1]+F*.22)RG.push([i,j,D])}}
+ const mix=u=>`rgb(${c1.map((v,i)=>v+(c2[i]-v)*u*.55|0)})`,t0=performance.now();let hot=0,over=false;b.onpointerenter=()=>{over=true};b.onpointerleave=()=>{over=false};x.textAlign='center';x.textBaseline='middle';x.setTransform(d,0,0,d,0,0);
  let last=0;const draw=()=>{const t=performance.now();if(!b.isConnected&&t-t0>500)return;requestAnimationFrame(draw);const s=(t-t0)/1000;if(s>1.7&&t-last<70)return;last=t;hot+=((over||b.matches(':focus-visible'))-hot)*.4;x.clearRect(0,0,n*cw,k*ch);x.font=`700 ${ch*1.12}px "JetBrains Mono",monospace`;
-  for(const[i,j,a,r,q]of P){const u=Math.min(1,Math.max(0,(s-r*.7)/.9)),e=1-(1-u)**3;if(u<=0)continue;const tw=.86+.22*Math.sin(s*(1.5+q*3)+r*40)+hot*.3,X=(i+.5)*cw+(1-e)*(q-.5)*90,Y=(j+.5)*ch+(1-e)*(r-.7)*70;x.globalAlpha=Math.min(1,a*tw*e);x.fillStyle=q>.965&&u===1&&Math.sin(s*3+r*50)>.3?'#fff':mix(j/k);x.fillRect(X-cw/2,Y-ch/2,cw*(.35+a*.35),ch*.55);x.globalAlpha=Math.min(1,a*tw*e*1.2);x.fillText(word[(i+j*3)%word.length],X,Y)}};requestAnimationFrame(draw);b.style.color=tone;return b}
+  const cy=s%2.2/2.2,press=s>1.7?Math.max(0,1-Math.abs(cy-.2)/.14)*F*.1:0,sweep=s>1.7?cy*1.7-.3:-9;x.fillStyle=mix(0);if(s>1.7&&cy>.2)for(const[i,j,D]of RG){const o=(cy-.2)/.5,g=Math.max(0,1-Math.abs(D-.12-o*.45)/.06)*(1-o);if(g>.05){x.globalAlpha=g;x.fillText(word[(i+j*3)%word.length],(i+.5)*cw,(j+.5)*ch)}}
+  for(const[i,j,a,r,q,hd]of P){const u=Math.min(1,Math.max(0,(s-r*.7)/.9)),e=1-(1-u)**3;if(u<=0)continue;const tw=.86+.22*Math.sin(s*(1.5+q*3)+r*40)+hot*.3+.55*Math.exp(-(((i/n-sweep)*7)**2)),X=(i+.5)*cw+(1-e)*(q-.5)*90,Y=(j+.5)*ch+(hd?press:0)+(1-e)*(r-.7)*70;x.globalAlpha=Math.min(1,a*tw*e);x.fillStyle=q>.965&&u===1&&Math.sin(s*3+r*50)>.3?'#fff':mix(j/k);x.fillRect(X-cw/2,Y-ch/2,cw*(.35+a*.35),ch*.55);x.globalAlpha=Math.min(1,a*tw*e*1.2);x.fillText(word[(i+j*3)%word.length],X,Y)}};requestAnimationFrame(draw);return b}
 
 async function letter(){const me=++run;stage='letter';$('hny').classList.remove('on');foot();const seg=globalThis.Intl?.Segmenter?[...new Intl.Segmenter('th',{granularity:'word'}).segment(cfg.msg)].map(s=>s.segment):cfg.msg.split(/(?<=\s)/),sp=seg.map(s=>el('span',{textContent:s})),h=el('h1',{textContent:cfg.to?`ถึง ${cfg.to}`:'สวัสดีปีใหม่',tabIndex:-1}),m=el('p',{id:'msg'},...sp);
  panel(h,m,...(cfg.from?[el('p',{id:'sign',textContent:`จาก ${cfg.from}`})]:[]),btn('ดูอีกครั้ง',()=>act('fire'),'sub'));scene?.fit?.();h.focus({preventScroll:true});let all=still;m.onclick=()=>{all=true};
@@ -113,13 +112,13 @@ async function letter(){const me=++run;stage='letter';$('hny').classList.remove(
 
 /* ---------- ฉาก: วาดภาพย่อ แล้วแปลงทุกช่องเป็นตัวอักษร ---------- */
 const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},lerp=(a,b,u)=>a+(b-a)*u,sat=u=>Math.min(1,Math.max(0,u)),ss=(a,b,x)=>{x=sat((x-a)/(b-a));return x*x*(3-2*x)};
-// พลุ 7 ชุด (วินาที): 0 ลูกยักษ์ / 11 สองสี วงแหวน หัวใจ / 20 ต้นปาล์มทอง / 28 รูปดาว ดอกไม้ ผีเสื้อ / 36 แตกซ้อนแตก / 44 อะตอมกับกังหัน / 52 พลุพัด พวงทอง 2027
-// [เวลาแตก, x, y, รัศมี, สี, แบบ] แบบ 0=กลม 1=วงแหวน 2=พวงทอง 3=หัวใจ 4=สองชั้นสองสี 5=ปาล์ม 6=ดาว 7=ดอกไม้ 8=ผีเสื้อ 9=แตกซ้อน 10=อะตอม 11=กังหัน
+// พลุ 7 ชุด (วินาที): 0 ลูกยักษ์ / 11 สองสี วงแหวน หัวใจ / 20 ต้นปาล์มทอง / 28 เบญจมาศหางยาวเปลี่ยนสี / 36 แตกซ้อนแตก / 44 ไล่จากซ้ายไปขวา ปลายกะพริบ / 52 พลุพัด พวงทอง 2027
+// [เวลาแตก, x, y, รัศมี, สี, แบบ] แบบ 0=กลม 1=วงแหวน 2=พวงทอง 3=หัวใจ 4=สองชั้นสองสี 5=ปาล์ม 6=เบญจมาศ 7=กะพริบ 9=แตกซ้อน
 const LAST=52,END=66,YEAR_AT=59.4,SHELLS=[[11.6,-.5,.38,.52,1,4],[12.5,.52,.5,.52,2,4],[13.5,0,.8,.56,4,4],[14.7,-.58,.72,.4,6,1],[15,.55,.72,.38,5,1],[15.3,0,.3,.42,0,1],[17,0,.5,.8,5,3],[17.7,-.62,.86,.26,1,0],[17.9,.62,.86,.26,1,0],
  [20.9,-.55,.3,.55,0,5],[21.4,.55,.35,.55,0,5],[22.3,0,.7,.75,0,5],[23.4,-.6,.75,.5,3,5],[23.7,.6,.75,.5,5,5],[24.6,0,.35,.62,0,5],
- [28.8,-.45,.5,.5,0,6],[29.8,.45,.6,.52,5,7],[32,0,.55,.8,4,8],[34,-.6,.8,.34,6,7],[34.2,.6,.8,.34,1,6],[34.8,0,.3,.38,3,7],
+ [28.8,-.42,.5,.6,1,6],[29.9,.42,.62,.6,2,6],[31.2,0,.75,.75,5,6],[32.6,-.58,.72,.4,3,0],[32.8,.58,.72,.4,4,0],[33.8,0,.45,.72,6,6],
  [36.8,-.4,.5,.62,2,9],[38.2,.42,.6,.62,5,9],[39.8,0,.6,.85,0,9],[41.2,-.6,.4,.3,6,0],[41.4,.6,.4,.3,3,0],
- [44.8,-.42,.55,.55,6,10],[45.8,.45,.45,.55,1,10],[48,0,.6,.8,4,11],[50.1,-.55,.75,.4,3,11],[50.3,.55,.75,.4,0,11],
+ [44.8,-.6,.4,.42,2,7],[45.2,-.2,.72,.42,4,7],[45.6,.2,.72,.42,5,7],[46,.6,.4,.42,1,7],[47.5,0,.6,.85,3,4],[49.2,-.5,.72,.5,6,7],[49.5,.5,.72,.5,5,7],[50.4,0,.42,.6,0,7],
  [54.3,-.6,.62,.36,2,0],[54.6,.6,.7,.36,3,0],[54.9,-.15,.95,.38,5,0],[55.2,.3,.45,.34,6,0],[55.5,-.4,.3,.34,4,0],[55.8,.1,.7,.4,1,0],[56.9,-.5,.72,.85,0,2],[57.3,.5,.78,.85,0,2],[57.8,0,1,1,0,2],[61,-.62,.95,.36,5,4],[61.7,.62,.95,.36,2,4],[62.6,0,.84,.38,4,1]].map(([t,x,y,r,c,k])=>({t,x,y,r,c,k}));
 function build(THREE,broke){THREE.ColorManagement.enabled=false;
 let dead=false;const cv=$('c'),R=new THREE.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance'});R.outputColorSpace=THREE.LinearSRGBColorSpace;R.toneMapping=THREE.NoToneMapping;R.autoClear=true;R.setClearColor(0,0);
@@ -166,12 +165,9 @@ for(const s of SHELLS){rocket(s.x,s.y,s.t,.7);const c=PAL[s.c],o={tr:9,lag:.035,
  const draw=(n,fn,c,k=3)=>{for(let i=0;i<n;i++){const[X0,Y]=fn(i/n*6.283,i),z=s.r*(1-(i%3)*.05);for(let j=0;j<9;j++)add([s.x,s.y,0],[X0*z*k,Y*z*k,0],[s.t,3,k,.05],mul(c,(1-j/9)*(j?1:2.2)),[j*.04,j?1:1.8,.12])}};
  if(s.k===3)draw(150,a=>[16*Math.sin(a)**3/17,(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))/17],c);
  if(s.k===5)for(let i=0;i<15;i++){const a=i/15*6.283+.1,w=.75+q()*.3;for(let j=0;j<60;j++)add([s.x,s.y,0],[Math.cos(a)*s.r*2.3*w+(q()-.5)*.03,(Math.sin(a)*.8+.35)*s.r*2.3*w+(q()-.5)*.03,0],[s.t,3.2+q()*.3,2.1,.42],mul(j<3?SILVER:c,(1-j/60)**1.2*(j<3?2.2:.95)),[j*.02,j<3?1.9:1.3,j<3?0:.35])}
- if(s.k===6)draw(150,(a,i)=>{const u=i/15%1,v=i/15|0,p=n=>{const r=n%2?.42:1,b=Math.PI/2+n*Math.PI/5;return[Math.cos(b)*r,Math.sin(b)*r]},A=p(v),B=p(v+1);return[lerp(A[0],B[0],u),lerp(A[1],B[1],u)]},c);
- if(s.k===7){draw(170,a=>{const r=.38+.62*Math.abs(Math.cos(a*2.5));return[Math.sin(a)*r,Math.cos(a)*r]},c);ball(s.x,s.y,s.r*.26,s.t,70,PAL[0],o)}
- if(s.k===8){draw(260,a=>{const r=(Math.exp(Math.sin(a))-2*Math.cos(4*a)+Math.sin((2*a-Math.PI)/24)**5)/3.6;return[Math.sin(a)*r*1.05,Math.cos(a)*-r*.95]},c);draw(90,a=>[Math.sin(a)*.045,Math.cos(a)*.42-.05],PAL[0])}
+ if(s.k===6){ball(s.x,s.y,s.r,s.t,130,mul(c,1.25),{tr:18,lag:.045,life:3.1,k:2.7,g:.2,s:1.6});ball(s.x,s.y,s.r*.45,s.t+.1,70,mul(PAL[0],1.1),{tr:10,lag:.04,life:2.4,k:3,g:.2,s:1.3})}
+ if(s.k===7){ball(s.x,s.y,s.r,s.t,150,mul(c,1.2),o);ball(s.x,s.y,s.r*1.04,s.t+.25,80,SILVER,{tr:1,life:3,k:3.2,s:1.7,tw:.9})}
  if(s.k===9)for(let i=0;i<16;i++){const d=sphere(i,16),k=2.6,D=.85,E=(1-Math.exp(-k*D))/k;for(let j=0;j<16;j++)add([s.x,s.y,0],d.map(v=>v*s.r*k),[s.t,D+.12,k,.05],mul(SILVER,(1-j/16)*(j?.9:2)),[j*.025,j?1:1.7,0]);ball(s.x+d[0]*s.r*k*E,s.y,s.r*.3,s.t+D+(i%4)*.09,46,mul(PAL[(s.c+i)%7],1.25),{tr:6,lag:.03,life:1.5,k:4,s:1.4,dy:d[1]*s.r*k*E})}
- if(s.k===10){for(let g=0;g<3;g++){const R0=g*Math.PI/3+.3;for(let i=0;i<84;i++){const a=i/84*6.283,X0=Math.cos(a),Y=Math.sin(a)*.32,cx=Math.cos(R0),sx=Math.sin(R0);for(let j=0;j<8;j++)add([s.x,s.y,0],[(X0*cx-Y*sx)*s.r*3,(X0*sx+Y*cx)*s.r*3,0],[s.t+g*.16,2.8,3,.05],mul(PAL[(s.c+g*2)%7],(1-j/8)*(j?1:2)),[j*.035,j?1:1.6,.1])}}ball(s.x,s.y,s.r*.24,s.t,80,mul(SILVER,1.1),o)}
- if(s.k===11)for(let m=0;m<5;m++)for(let i=0;i<46;i++){const u=i/46,a=m*1.2566+u*2.7,r=(.08+u*.92)*s.r,C0=mul(PAL[m%2?s.c:(s.c+3)%7],1.15);for(let j=0;j<8;j++)add([s.x,s.y,0],[Math.cos(a)*r*3,Math.sin(a)*r*3,0],[s.t+u*.55,2.5,3,.05],mul(C0,(1-j/8)*(j?1:2.1)),[j*.035,j?1:1.7,.12])}
  if(s.k===4){ball(s.x,s.y,s.r,s.t,230,mul(c,1.15),{...o,tr:10,life:2.7});ball(s.x,s.y,s.r*.55,s.t+.12,120,mul(PAL[(s.c+2)%7],1.3),{...o,tr:6,life:2.2})}}
 // พลุพัดไล่จากสะพาน สองระลอก
 for(let w=0;w<2;w++)for(let i=0;i<11;i++){const u=i/10-.5,t=LAST+.3+w*.95+(w?10-i:i)*.055,c=w?PAL[[5,2,6][i%3]]:PAL[0];for(let j=0;j<46;j++)add([u*.9+(q()-.5)*.012,0,0],[u*1.5+(q()-.5)*.02,1.95-Math.abs(u)*.7,0],[t,2+q()*.2,1.1,.42],mul(j?c:SILVER,(1-j/46)**1.3*(j?1:3)),[j*.018,j<3?1.6:1,-2])}
