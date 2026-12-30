@@ -21,7 +21,8 @@
 body{background:#000;color:var(--ink);font:400 16px/1.7 "IBM Plex Sans Thai","Noto Sans Thai",system-ui,sans-serif;height:100dvh;display:grid;grid-template-rows:minmax(0,1fr) 34dvh;overflow:hidden;-webkit-tap-highlight-color:transparent}
 #stage{position:relative;min-height:0;overflow:hidden}
 #c{position:absolute;inset:0;width:100%;height:100%;display:block}
-.flat{background:#000 url(preview.png) center/cover}.flat #c{display:none}
+.flat{background:#000 url(preview.png) center/cover}.flat #c{display:none}#v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;display:none}.film #v{display:block}.film #c{display:none}
+@media(min-width:861px) and (min-aspect-ratio:1/1){#v{object-fit:contain;-webkit-mask:linear-gradient(90deg,#0000 calc(50% - 50dvh),#000 calc(50% - 38dvh) calc(50% + 38dvh),#0000 calc(50% + 50dvh));mask:linear-gradient(90deg,#0000 calc(50% - 50dvh),#000 calc(50% - 38dvh) calc(50% + 38dvh),#0000 calc(50% + 50dvh))}}
 #hny{position:absolute;inset:auto 0 24%;text-align:center;font-size:clamp(20px,3vw,30px);letter-spacing:.02em;opacity:0;transition:opacity 1.2s;pointer-events:none;text-shadow:0 0 14px #000,0 0 5px #000}#hny.on{opacity:1}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px;touch-action:manipulation}
 :focus-visible{outline:2px solid var(--acc);outline-offset:3px}h1:focus-visible{outline:0}
@@ -48,12 +49,12 @@ h1{font-weight:500;font-size:clamp(24px,3vw,32px);line-height:1.5;margin:6px 0 2
 </style>
 </head>
 <body>
-<div id="stage"><canvas id="c" aria-hidden="true"></canvas><div id="hny" aria-hidden="true">สวัสดีปีใหม่</div><button id="mute" aria-pressed="false">ปิดเสียง</button></div>
+<div id="stage"><canvas id="c" aria-hidden="true"></canvas><video id="v" muted playsinline preload="none" aria-hidden="true"></video><div id="hny" aria-hidden="true"></div><button id="mute" aria-pressed="true">เปิดเสียง</button></div>
 <main id="panel"><div id="bar"><span id="file"></span><i id="fn"></i></div><div id="prog"><i></i></div><div id="body"></div><div id="foot"></div></main>
 <div id="say" class="sr" role="status"></div>
 <script type="module">
 /* ---------- ข้อมูลการ์ด ---------- */
-const $=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const $=i=>document.getElementById(i),still=false;
 const BASE={to:'เธอ',from:'เรา',msg:'ขอบคุณที่อยู่ด้วยกันมาทั้งปี ทั้งวันที่หัวเราะจนปวดท้อง และวันที่เหนื่อยจนไม่อยากคุยกับใคร\n\nปีหน้ายังอยากกินข้าวด้วยกัน อยากไปในที่ที่เรายังไม่เคยไป และอยากเป็นคนแรกที่เธอเล่าเรื่องดีๆ ให้ฟัง\n\nสวัสดีปีใหม่นะ'};
 const CAP={to:40,from:40,msg:3000},clean=(o,x={})=>{const c={...BASE,...x};for(const k in CAP)if(typeof o?.[k]==='string')c[k]=o[k].slice(0,CAP[k]);return c};
 let cfg={...BASE},broken=false;
@@ -80,19 +81,22 @@ const el=(t,o={},...k)=>{const e=Object.assign(document.createElement(t),o);e.ap
 // [วินาทีที่เริ่ม, ชื่อฟังก์ชัน, บรรทัด...] ตรงกับสิ่งที่ฉากกำลังวาดจริง
 const FIRE=[[0,'rocket','def rocket():','    y = ground + climb * (1 - exp(-t))','    trail(40)              # ลูกแรกกำลังขึ้น'],[2.2,'burst','def burst(stars=460):','    d = golden_spiral(stars)','    pos = d * (1 - exp(-2.2 * t))','    # แตกเต็มฟ้า'],[3.1,'colors','def colors(balls=22):','    for ball in inside(sphere):','        ball.color = pick(palette)'],[5,'gold','def gold(grains=16000):','    glow = twinkle(grains)','    # ละอองทองทีละเม็ด'],[7.6,'cascade','def cascade(threads=260):','    pos.y -= gravity * t','    # ค่อยๆ ร่วงลงแม่น้ำ'],[10.6,'again','def again():','    for shell in range(9):','        launch(shell)      # ยังไม่หมด'],[13.4,'new_year','def new_year():','    write("2027", ink=fire)','    # สวัสดีปีใหม่']];
 const GROW=[[0,'rain','def rain():','    drop.y -= speed * t','    # รอแป๊บนึงนะ'],[1,'stems','def stems(n=15):','    grow(stem, toward=light)'],[2.6,'wrap','def wrap(paper):','    fold(paper, pleats=9)'],[3.1,'tulips','def tulips(n=15):','    for t in bouquet:','        t.petals = 6','        t.bloom()'],[5,'bow','def bow(color=pink):','    tie(bouquet)           # ผูกให้แล้ว'],[7,'sunshine','def sunshine():','    open(tulips)','    rainbow(faint)','    # ให้เธอ']];
-let run=0,scene=null,stage='start';
+let run=0,scene=null,stage='start',songOn=false;
+// เบราว์เซอร์ให้มีเสียงได้หลังแตะครั้งแรกเท่านั้น
+const unlock=e=>{if(ac)return;wake();if(!ac)return;$('mute').textContent='ปิดเสียง';$('mute').setAttribute('aria-pressed','false');if(songOn)music();if(e.type==='click'&&e.target.id==='mute')e.stopPropagation()};addEventListener('click',unlock,true);addEventListener('keydown',unlock,true);
+const tune=()=>{songOn=true;music()};
 const foot=(...k)=>$('foot').replaceChildren(...k),bar=(f,n='')=>{$('file').textContent=f;$('fn').textContent=n},prog=u=>{$('prog').firstChild.style.transform=`scaleX(${u})`};
 function start(){run++;stage='start';document.body.classList.remove('letter');$('hny').classList.remove('on');scene?.play('idle');prog(0);
  if(broken){bar('error');$('body').replaceChildren(el('h1',{textContent:'ลิงก์มาไม่ครบ'}),el('p',{textContent:'ลองขอลิงก์ใหม่จากคนที่ส่งมาอีกครั้งนะ'}));foot();return}
- bar('newyear.py');$('body').replaceChildren(el('h1',{textContent:cfg.to?`ถึง ${cfg.to}`:'สวัสดีปีใหม่'}),el('p',{textContent:'มีพลุ ดอกไม้ แล้วก็จดหมายหนึ่งฉบับ'}));foot(btn('จุดพลุ',()=>act('fire')))}
+ bar('newyear.py');$('body').replaceChildren(el('h1',{textContent:cfg.to?`ถึง ${cfg.to}`:'สวัสดีปีใหม่'}),el('p',{textContent:'มีพลุ ดอกไม้ แล้วก็จดหมายหนึ่งฉบับ'}));foot()}
 // เล่นฉากพร้อมไล่บรรทัดโค้ด
-async function act(name){const me=++run,F=name==='fire',list=F?FIRE:GROW,total=F?21:10,ready=F?17.5:8.8;stage=name;wake();document.body.classList.remove('letter');$('hny').classList.remove('on');bar(F?'fireworks.py':'tulips.py');foot();prog(0);
+async function act(name){const me=++run,F=name==='fire',list=F?FIRE:GROW,total=F?21:10,ready=F?17.5:8.8;stage=name;document.body.classList.remove('letter');$('hny').classList.remove('on');bar(F?'fireworks.py':'tulips.py');foot();prog(0);
  const code=el('div',{id:'code',ariaHidden:'true'}),L=[];for(const[t0,fn,...ls]of list){const i=list.findIndex(a=>a[0]===t0),t1=list[i+1]?.[0]??total;ls.forEach((s,j)=>{const[a,b]=s.split(/(?=#)/),d=el('div',{},a||'');if(b)d.append(el('em',{textContent:b}));L.push([t0+(t1-t0)*j/ls.length,d,fn]);code.append(d)});code.append(el('div',{textContent:' '}))}
- $('body').replaceChildren(code);$('body').scrollTop=0;$('say').textContent=F?'พลุกำลังขึ้น':'ดอกไม้กำลังบาน';scene?.play(name);if(!F)music();
- const t0=performance.now();let on=-1,offered=false,hny=false;const booms=F?[2.2,3.2,3.6,4.1,5.2,5.6,6.1,...SHELLS.map(s=>s.t)]:[];let b=0;
- for(;;){if(me!==run)return;const t=still||!scene?total:(performance.now()-t0)/1000;let i=L.findLastIndex(l=>l[0]<=t);if(i!==on){on=i;L.forEach(([,d],k)=>{d.className=k===i?'now':k<i?'was':''});$('fn').textContent=L[i][2]+'()';const y=Math.max(0,L[i][1].offsetTop-$('body').clientHeight*.45);code.style.transform=`translateY(${-y}px)`}
+ $('body').replaceChildren(code);$('body').scrollTop=0;$('say').textContent=F?'พลุกำลังขึ้น':'ดอกไม้กำลังบาน';scene?.play(name);if(!F)tune();else if(cfg.to){$('hny').textContent=`ถึง ${cfg.to}`;$('hny').classList.add('on')}
+ const t0=performance.now();let on=-1,offered=false,hny=false,named=F;const booms=F?[2.2,3.2,3.6,4.1,5.2,5.6,6.1,...SHELLS.map(s=>s.t)]:[];let b=0;
+ for(;;){if(me!==run)return;const t=!scene?total:scene.time?.()??(performance.now()-t0)/1000;if(named&&t>2){named=false;$('hny').classList.remove('on')}let i=L.findLastIndex(l=>l[0]<=t);if(i!==on){on=i;L.forEach(([,d],k)=>{d.className=k===i?'now':k<i?'was':''});$('fn').textContent=L[i][2]+'()';const y=Math.max(0,L[i][1].offsetTop-$('body').clientHeight*.45);code.style.transform=`translateY(${-y}px)`}
   prog(Math.min(1,t/total));while(b<booms.length&&booms[b]<=t){if(!still&&t-booms[b]<.5)thud(b?.6:1.5);b++}
-  if(F&&!hny&&t>=14){hny=true;$('hny').classList.add('on');$('say').textContent='สวัสดีปีใหม่ 2027';music()}
+  if(F&&!hny&&t>=14){hny=true;$('hny').textContent='สวัสดีปีใหม่';$('hny').classList.add('on');$('say').textContent='สวัสดีปีใหม่ 2027';tune()}
   if(!offered&&t>=ready){offered=true;const x=F?btn('รับดอกไม้',()=>act('grow')):btn('อ่านจดหมาย',letter);foot(x);x.focus({preventScroll:true})}
   if(t>=total)return;await wait(60)}}
 async function letter(){const me=++run;stage='letter';document.body.classList.add('letter');$('hny').classList.remove('on');bar('letter.txt');prog(1);const seg=globalThis.Intl?.Segmenter?[...new Intl.Segmenter('th',{granularity:'word'}).segment(cfg.msg)].map(s=>s.segment):cfg.msg.split(/(?<=\s)/),sp=seg.map(s=>el('span',{textContent:s})),h=el('h1',{textContent:cfg.to?`ถึง ${cfg.to}`:'สวัสดีปีใหม่',tabIndex:-1}),m=el('p',{id:'msg'},...sp);
@@ -104,7 +108,7 @@ const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t
 const SHELLS=[[12.1,-.62,.42,.42,1,0],[12.6,.6,.3,.46,2,0],[13.1,.02,.72,.5,0,2],[14.6,-.78,.62,.36,3,1],[15,.8,.66,.38,4,0],[15.7,-.45,.9,.42,5,0],[16.2,.42,.92,.44,0,2],[17,-.7,.8,.34,2,0],[17.4,.75,.86,.36,1,1]].map(([t,x,y,r,c,k])=>({t,x,y,r,c,k}));
 function build(THREE,broke){THREE.ColorManagement.enabled=false;
 let dead=false;const cv=$('c'),R=new THREE.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance'});R.outputColorSpace=THREE.LinearSRGBColorSpace;R.toneMapping=THREE.NoToneMapping;R.autoClear=true;R.setClearColor(0,0);
-const fail=()=>{if(dead)return;dead=true;R.dispose();broke()};cv.addEventListener('webglcontextlost',fail);R.debug.onShaderError=(g,p,v,f)=>{console.warn('shader',g.getProgramInfoLog(p),g.getShaderInfoLog(v),g.getShaderInfoLog(f));setTimeout(fail)};
+const fail=slow=>{slow=slow===true;if(dead)return;dead=true;R.dispose();broke(slow)};cv.addEventListener('webglcontextlost',fail);R.debug.onShaderError=(g,p,v,f)=>{console.warn('shader',g.getProgramInfoLog(p),g.getShaderInfoLog(v),g.getShaderInfoLog(f));setTimeout(fail)};
 const target=(d,f)=>new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,depthBuffer:d,minFilter:f,magFilter:f}),A=target(true,THREE.LinearFilter),B1=target(false,THREE.LinearFilter),B2=target(false,THREE.LinearFilter);
 const quad=new THREE.PlaneGeometry(2,2),QV='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',flatCam=new THREE.Camera();
 const pass=(u,fs)=>{const m=new THREE.Mesh(quad,new THREE.ShaderMaterial({uniforms:u,vertexShader:QV,fragmentShader:fs,depthTest:false,depthWrite:false,blending:THREE.NoBlending}));m.frustumCulled=false;const s=new THREE.Scene();s.add(m);return{s,u,m}};
@@ -205,15 +209,21 @@ function frame(){const now=performance.now(),k=still?1:(now-t0)/1000,o=out.u;let
  else{if(still)t=12;bu.uT.value=t;bu.uStem.value=ss(.9,3.6,t)*1.01;bu.uPaper.value=ss(2.5,3.9,t)*1.01;bu.uBowG.value=ss(4.8,5.5,t);const s=ss(6.8,8.2,t)*(1-.55*ss(13,16,t));bu.uSun.value=s;bu.uOpen.value=s*.95+(still?0:Math.sin(t*.9)*.02);G.rotation.set(0,still?-.12:Math.sin(t*.35)*.3-.05,-.11+(still?0:Math.sin(t*.5)*.02));o.uHz.value=0;o.uRain.value=1-ss(4,6,t);o.uSun.value=s}
  fade=still?1:Math.min(1,fade+.03);o.uFade.value=fade;o.uT.value=still?1:now/1000%1000;
  R.setRenderTarget(A);R.render(F?S1:S2,F?flatCam:cam);blur.u.t.value=A.texture;blur.u.d.value.set(1.1/(cols/2),0);R.setRenderTarget(B1);R.render(blur.s,flatCam);blur.u.t.value=B1.texture;blur.u.d.value.set(0,1.1/(rows/2));R.setRenderTarget(B2);R.render(blur.s,flatCam);R.setRenderTarget(null);R.render(out.s,flatCam)}
-function loop(t){if(dead)return;if(last){avg+=(Math.min(120,t-last)-avg)*.04;if(coarse===1&&avg>34&&t>6000){coarse=1.35;size()}}last=t;frame();requestAnimationFrame(loop)}
+function loop(t){if(dead)return;if(last){avg+=(Math.min(120,t-last)-avg)*.04;if(coarse===1&&avg>34&&t>6000){coarse=1.35;avg=16;size()}else if(coarse>1&&avg>70)return fail(true)}last=t;frame();requestAnimationFrame(loop)}
 size();still?frame():requestAnimationFrame(loop);
 return{play(m){if(m!==mode)fade=0;mode=m;t0=performance.now();if(still)frame()},at(s){t0=performance.now()-s*1000}}}
 
 /* ---------- เริ่ม ---------- */
 start();
-let tries=0;const flat=()=>{scene=null;$('stage').classList.add('flat')};
-function raise(THREE){scene=build(THREE,()=>{if(++tries>2)return flat();const c=$('c').cloneNode();$('c').replaceWith(c);setTimeout(()=>{try{raise(THREE)}catch(e){console.warn(e);flat()}},400)});if(stage!=='start'){scene.play(stage==='fire'?'fire':'grow');if(tries)scene.at(stage==='fire'?15:12)}}
-try{raise(await import('three'))}catch(e){console.warn(e);flat()}
+// เครื่องที่ใช้การ์ดจอไม่ได้ ดูฉากเดียวกันจากวิดีโอที่อัดไว้ [ไฟล์, วินาทีที่วนกลับไป]
+const FILM={fire:['fire.mp4',12],grow:['grow.mp4',14]};
+function film(){const v=$('v');let m='',seen=0;$('stage').classList.add('film');const go=()=>v.play().catch(e=>{if(e.name==='NotAllowedError')foot(btn('เล่น',()=>{foot();v.play()}))});v.muted=true;v.onerror=()=>{scene=null;$('stage').classList.remove('film');$('stage').classList.add('flat')};v.onended=()=>{seen=99;v.currentTime=FILM[m][1];go()};
+ return{play(n){if(n==='idle')return;m=n;seen=0;v.src=FILM[n][0];go()},at(s){v.currentTime=s},time:()=>Math.max(seen,v.currentTime)}}
+let tries=0;const flat=()=>{const on=scene;scene=film();if(on&&stage!=='start')scene.play(stage==='fire'?'fire':'grow')};
+function raise(THREE){scene=build(THREE,slow=>{if(slow||++tries>2)return flat();const c=$('c').cloneNode();$('c').replaceWith(c);setTimeout(()=>{try{raise(THREE);if(stage!=='start'){scene.play(stage==='fire'?'fire':'grow');scene.at(stage==='fire'?15:12)}}catch(e){console.warn(e);flat()}},400)})}
+try{const T=await Promise.race([import('three'),wait(8000)]);if(!T)throw Error('three.js ช้าเกินไป');raise(T)}catch(e){console.warn(e);flat()}
+if(document.hidden)await new Promise(r=>document.addEventListener('visibilitychange',r,{once:true}));
+if(!broken){await wait(500);act('fire')}
 if(location.hostname==='127.0.0.1')window.dev=()=>scene;
 </script>
 </body>
