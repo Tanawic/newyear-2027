@@ -32,7 +32,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-he
 #panel{display:none;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 26px 28px}#panel[data-on]{display:block}
 #panel>*{max-width:460px;margin-left:auto;margin-right:auto}
 h1{font-weight:500;font-size:clamp(24px,3vw,32px);line-height:1.5;margin-top:6px;margin-bottom:8px;overflow-wrap:anywhere}#panel p{margin-top:0;margin-bottom:0}
-#tune{position:fixed;z-index:3;left:12px;top:max(10px,env(safe-area-inset-top));width:min(290px,calc(100vw - 24px));height:80px;opacity:0;visibility:hidden;transition:opacity .8s}#tune.on{opacity:1;visibility:visible}#tune iframe{display:block;border-radius:12px}
+#tune{position:fixed;z-index:3;left:12px;top:max(10px,env(safe-area-inset-top));width:min(290px,calc(100vw - 24px));height:80px;opacity:0;visibility:hidden;transition:opacity .8s}#tune.on{opacity:1;visibility:visible}#tune.on.fold{opacity:0;pointer-events:none}
+#note{position:fixed;z-index:3;left:8px;top:max(6px,env(safe-area-inset-top));width:44px;height:44px;font:700 22px/44px "JetBrains Mono",monospace;color:#f58aa8;text-shadow:0 0 12px #f58aa8aa,0 0 4px #000;opacity:0;visibility:hidden;transition:opacity .6s}#note.on{opacity:.85;visibility:visible}#note.on:hover{opacity:1}#tune iframe{display:block;border-radius:12px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .letter[data-s=letter]{grid-template-rows:20dvh minmax(0,1fr)}.letter[data-s=letter] #panel{padding:0;overflow:hidden}
@@ -54,16 +55,25 @@ body.letter:not([data-s=letter]){grid-template-rows:0 1fr}.letter:not([data-s=le
 @media(max-aspect-ratio:1/1),(max-width:860px){.letter[data-s=letter] #tune{top:auto;bottom:max(8px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%)}.letter[data-s=letter] #panel{margin-bottom:94px}.text .m{font-size:calc(16px*var(--s,1));line-height:calc(1.75 - (1 - var(--s,1))*.8)}body[data-s=letter] #v{object-fit:contain}.text{inset:7px 7px auto!important;padding:8px 13px 9px!important}.text .h{font-size:21px!important;line-height:1.35;margin-bottom:2px!important}}
 @media(min-width:861px) and (min-aspect-ratio:1/1){.letter[data-s=letter]{grid-template:minmax(0,1fr)/minmax(0,1.25fr) minmax(0,1fr)}.love .sub{bottom:20px}}
 @media(max-aspect-ratio:1/1) and (max-height:740px){.letter[data-s=letter]{grid-template-rows:14dvh minmax(0,1fr)}.letter[data-s=letter] #panel{margin-bottom:88px}.letter[data-s=letter] #tune{bottom:4px}}
+/* จอกว้างตอนอ่านจดหมาย: ช่อดอกไม้ใหญ่เต็มฝั่งซ้าย */
+@media(min-width:861px) and (min-aspect-ratio:1/1){body[data-s=letter]{--dx:-.012;--dy:-.015;--z:.94}#v{transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}body[data-s=letter] #v{transform:scale(1.25)}}
+@media(min-width:861px) and (min-aspect-ratio:1/1) and (max-aspect-ratio:3/2){body[data-s=letter]{--z:.9}body[data-s=letter] #v{transform:scale(1.08)}}
 /* แถบรูปขอบบนกับขอบล่าง */
 body{--sh:clamp(84px,16.5dvh,170px)}
 .snap[data-s=letter]{padding:calc(var(--sh) + 6px) 0}
 .strip{position:fixed;z-index:2;left:0;right:0;height:var(--sh);overflow:hidden;pointer-events:none;box-shadow:0 0 26px 4px #000}.strip.top{top:0;animation:inT 1.4s cubic-bezier(.2,.7,.2,1) both}.strip.low{bottom:0;animation:inB 1.4s cubic-bezier(.2,.7,.2,1) both}
 @keyframes inT{from{transform:translateY(-110%)}}@keyframes inB{from{transform:translateY(110%)}}
-.row{display:flex;width:max-content;height:100%;padding:10px 0;animation:slide 100s linear infinite;will-change:transform}.low .row{animation-direction:reverse}@keyframes slide{to{transform:translateX(-50%)}}
+.row{display:flex;width:max-content;height:100%;padding:10px 0;animation:slide var(--dw,100s) linear infinite;will-change:transform}.low .row{animation-direction:reverse}@keyframes slide{to{transform:translateX(-50%)}}
 .row img{display:block;height:100%;width:auto;margin-right:9px;border:3px solid #f1e2d6;border-radius:2px;box-sizing:border-box;object-fit:cover}
-.snap[data-s=letter] #tune{top:calc(var(--sh) + 12px);transform:scale(.8);transform-origin:0 0}.snap[data-s=letter] .love .sub{bottom:4px}
-@media(max-aspect-ratio:1/1),(max-width:860px){body{--sh:clamp(76px,13dvh,130px)}.letter.snap[data-s=letter]{grid-template:minmax(0,1fr)/minmax(0,1fr)}.snap[data-s=letter] #stage{position:absolute;inset:0 0 auto;height:var(--sh)}.letter.snap[data-s=letter] #panel{margin-bottom:62px}
- .letter.snap[data-s=letter] #tune{top:auto;left:10px;bottom:calc(var(--sh) + 6px);transform:scale(.7);transform-origin:0 100%}.snap[data-s=letter] .love .sub{position:fixed;left:auto;right:8px;translate:none;bottom:calc(var(--sh) + 12px)}}
+.snap[data-s=letter] #tune{top:calc(var(--sh) + 12px);transform:scale(.8);transform-origin:0 0}.snap[data-s=letter] .love .sub{bottom:4px}.snap[data-s=letter] #note{top:calc(var(--sh) + 6px)}
+@media(max-aspect-ratio:1/1),(max-width:860px){body{--sh:clamp(76px,13dvh,130px)}.letter.snap[data-s=letter]{grid-template:minmax(0,1fr)/minmax(0,1fr)}.snap[data-s=letter] #stage{position:absolute;inset:0 0 auto;height:var(--sh)}.letter.snap[data-s=letter] #panel{margin-bottom:50px}.snap[data-s=letter] #note{top:auto;bottom:calc(var(--sh) + 6px)}
+ .letter.snap[data-s=letter] #tune{top:auto;left:10px;bottom:calc(var(--sh) + 6px);transform:scale(.7);transform-origin:0 100%}.snap[data-s=letter] .love .sub{position:fixed;left:auto;right:8px;translate:none;bottom:calc(var(--sh) + 6px)}}
+/* จอกว้าง: แถบรูปอยู่ซ้ายกับขวา เลื่อนขึ้นกับลง */
+@media(min-width:861px) and (min-aspect-ratio:1/1){body{--sw:clamp(92px,9.5vw,176px)}.snap[data-s=letter]{padding:0 calc(var(--sw) + 6px)}
+ .strip{top:0!important;bottom:0;height:auto;width:var(--sw)}.strip.top{right:auto;animation-name:inL}.strip.low{left:auto;animation-name:inR}
+ .row{display:block;width:100%;height:max-content;padding:0 11px;animation:slideV var(--dh,150s) linear infinite}.row img{width:100%;height:auto;margin:0 0 9px}
+ .snap[data-s=letter] #tune{top:10px;left:calc(var(--sw) + 12px)}.snap[data-s=letter] #note{top:6px;left:calc(var(--sw) + 10px)}}
+@keyframes inL{from{transform:translateX(-110%)}}@keyframes inR{from{transform:translateX(110%)}}@keyframes slideV{to{transform:translateY(-50%)}}
 @media(prefers-reduced-motion:reduce){.row,.strip{animation:none!important}.strip{overflow-x:auto;pointer-events:auto}}
 </style>
 </head>
@@ -71,6 +81,7 @@ body{--sh:clamp(84px,16.5dvh,170px)}
 <div id="stage"><canvas id="c" aria-hidden="true"></canvas><video id="v" muted playsinline preload="none" aria-hidden="true"></video><div id="hny" aria-hidden="true"></div><div id="foot"></div></div>
 <main id="panel"></main>
 <div id="tune"><div></div></div>
+<button id="note" aria-label="เปิดแถบเพลง">♪</button>
 <div id="say" class="sr" role="status"></div>
 <script type="module">
 /* ---------- ข้อมูลการ์ด ---------- */
@@ -103,10 +114,14 @@ const TAPS=['pointerup','touchend','click','keydown'],unlock=()=>{TAPS.forEach(e
 // ลองเปิดเสียงเองตั้งแต่โหลด ถ้าเบราว์เซอร์ไม่ยอมจะเริ่มตอนแตะจอครั้งแรก
 wake();setTimeout(()=>{if(ac&&ac.state!=='running'&&!playing){ac.close();ac=null}},400);
 // เพลงจากตัวเล่นทางการของ Spotify เริ่มเมื่อแตะครั้งแรก จบแล้ววนใหม่ ถ้าเปิดไม่ได้ใช้ song.mp3 ที่แต่งไว้แทน
-const TRACK='spotify:track:5sRsRXX7hu234aZ72enqiS';let spot=null,heard=false,playing=false,again=0;
-window.onSpotifyIframeApiReady=A=>A.createController($('tune').firstChild,{uri:TRACK,width:'100%',height:80,theme:'dark'},c=>{c.addListener('ready',()=>{spot=c;if(!own)c.play()});c.addListener('playback_update',({data:d})=>{if(!d.isPaused&&d.position>0&&!own){heard=true;$('tune').classList.add('on')}if(d.duration&&d.position>=d.duration-120&&performance.now()-again>3000){again=performance.now();c.seek(0);c.play()}})});
+let folded=false,foldT=0;const TRACK='spotify:track:5sRsRXX7hu234aZ72enqiS';let spot=null,heard=false,playing=false,again=0;
+window.onSpotifyIframeApiReady=A=>A.createController($('tune').firstChild,{uri:TRACK,width:'100%',height:80,theme:'dark'},c=>{c.addListener('ready',()=>{spot=c;if(!own)c.play()});c.addListener('playback_update',({data:d})=>{if(!d.isPaused&&d.position>0&&!own){heard=true;$('tune').classList.add('on');if(!folded){folded=true;setTimeout(fold,4000)}}if(d.duration&&d.position>=d.duration-120&&performance.now()-again>3000){again=performance.now();c.seek(0);c.play()}})});
 document.head.append(el('script',{src:'https://open.spotify.com/embed/iframe-api/v1',async:true}));
 let own=null;
+// แถบเพลงพับเองเหลือ ♪ เพลงยังเล่นต่อ แตะ ♪ เพื่อเปิดแถบ แตะที่อื่นหรือรอสักพักก็พับกลับ
+function fold(){clearTimeout(foldT);if($('tune').matches(':hover')&&matchMedia('(hover:hover)').matches){foldT=setTimeout(fold,3000);return}$('tune').classList.add('fold');$('note').classList.add('on')}
+$('note').onclick=e=>{e.stopPropagation();$('tune').classList.remove('fold');$('note').classList.remove('on');clearTimeout(foldT);foldT=setTimeout(fold,9000)};
+addEventListener('pointerdown',e=>{if(folded&&$('note').className!=='on'&&!e.target.closest?.('#note')&&$('tune').classList.contains('on')&&foldT)fold()});
 async function music(){if(playing)return;playing=true;if(heard)return;$('tune').classList.add('on');spot?.play();await wait(9000);if(heard)return;spot?.pause();$('tune').classList.remove('on');try{const s=ac.createBufferSource(),g=ac.createGain();own=s;s.buffer=await ac.decodeAudioData(await(await fetch('song.mp3')).arrayBuffer());s.loop=true;s.loopEnd=56.47;g.gain.setValueAtTime(.0001,ac.currentTime);g.gain.exponentialRampToValueAtTime(1.5,ac.currentTime+2.5);s.connect(g).connect(out);s.start()}catch(e){console.warn(e)}}
 const foot=(...k)=>$('foot').replaceChildren(...k),panel=(...k)=>{$('panel').replaceChildren(...k);$('panel').toggleAttribute('data-on',k.length>0);$('panel').scrollTop=0;document.body.classList.toggle('letter',k.length>0);document.body.classList.remove('dim')};
 const GOLD=[[255,232,165],[255,146,66]],PINK=[[255,205,216],[244,112,152]];
@@ -143,14 +158,14 @@ function heart(S){const d=3,c=3.2,h=4.8,cv=el('canvas',{width:S*d,height:S*.92*d
 const cuts=globalThis.Intl?.Segmenter?s=>[...new Intl.Segmenter('th',{granularity:'grapheme'}).segment(s)].map(a=>a.segment):s=>s.match(/[^\u0e31\u0e33-\u0e3a\u0e47-\u0e4e][\u0e31\u0e33-\u0e3a\u0e47-\u0e4e]*/gu)||[];
 /* ---------- รูปความทรงจำ: เลื่อนเองที่ขอบบนกับขอบล่างตอนอ่านจดหมาย ---------- */
 let pics=null;
-const snaps=()=>pics??=(async()=>{const b=new Uint8Array(await(await fetch('p.bin?21')).arrayBuffer()),d=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},lock,b.slice(12))),n=new DataView(d.buffer).getUint32(0,true);let at=4+n;return JSON.parse(new TextDecoder().decode(d.slice(4,at))).map(([w,h,k])=>({w,h,u:URL.createObjectURL(new Blob([d.slice(at,at+=k)],{type:'image/webp'}))}))})().catch(e=>{console.warn(e);pics=null;return[]});
+const snaps=()=>pics??=(async()=>{const b=new Uint8Array(await(await fetch('p.bin?22')).arrayBuffer()),d=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},lock,b.slice(12))),n=new DataView(d.buffer).getUint32(0,true);let at=4+n;return JSON.parse(new TextDecoder().decode(d.slice(4,at))).map(([w,h,k])=>({w,h,u:URL.createObjectURL(new Blob([d.slice(at,at+=k)],{type:'image/webp'}))}))})().catch(e=>{console.warn(e);pics=null;return[]});
 const unstrip=()=>{document.querySelectorAll('.strip').forEach(e=>e.remove());document.body.classList.remove('snap')};
-async function strips(live){if(document.querySelector('.strip'))return;const all=await snaps();if(!live()||!all.length||document.querySelector('.strip'))return;
- for(const s of[0,1]){const set=all.filter((_,i)=>i%2===s),row=el('div',{className:'row'}),box=el('div',{className:'strip '+(s?'low':'top'),ariaHidden:'true'},row);let w=0;
-  for(const k of[0,1])for(const p of set){const m=el('img',{src:p.u,alt:'',draggable:false});m.style.aspectRatio=p.w+'/'+p.h;row.append(m);if(!k)w+=p.w/p.h}
-  box.style.background=weave('memories2027','#120d0c','#f2b9c4',.25,.75,4,6);row.style.animationDuration=Math.round(w*3.4)+'s';document.body.append(box)}}
+async function strips(live){if(document.querySelector('.strip'))return;const all=[...await snaps()];for(let i=all.length;i-->1;){const j=Math.random()*(i+1)|0;[all[i],all[j]]=[all[j],all[i]]}if(!live()||!all.length||document.querySelector('.strip'))return;
+ for(const s of[0,1]){const set=all.filter((_,i)=>i%2===s),row=el('div',{className:'row'}),box=el('div',{className:'strip '+(s?'low':'top'),ariaHidden:'true'},row);let w=0,h=0;
+  for(const k of[0,1])for(const p of set){const m=el('img',{src:p.u,alt:'',draggable:false});m.style.aspectRatio=p.w+'/'+p.h;row.append(m);if(!k){w+=p.w/p.h;h+=p.h/p.w}}
+  box.style.background=weave('memories2027','#120d0c','#f2b9c4',.25,.75,4,6);row.style.setProperty('--dw',Math.round(w*3.4)+'s');row.style.setProperty('--dh',Math.round(h*4.6)+'s');document.body.append(box)}}
 async function letter(){const me=++run,live=()=>me===run;stage='letter';document.body.dataset.s='letter';$('hny').classList.remove('on');foot();$('say').textContent='จดหมายกำลังเปิด';
- const snap=!!lock&&innerHeight>=480;document.body.classList.toggle('snap',snap);if(snap)snaps();panel(el('div',{className:'love'}));scene?.fit?.();const P=$('panel'),W=P.clientWidth,H=P.clientHeight,tiny=H<560,ew=Math.min(W-(W<600?14:28),snap?600:470),eh=Math.round(Math.min(ew*.6,H*(tiny?.28:.26))),pw=Math.round(ew*(W<600?.95:.88)),slim=W<600||tiny,safe=slim?6:30,low=H-(snap&&innerWidth<=860?4:slim?42:snap?52:70),
+ const snap=!!lock&&innerHeight>=480;document.body.classList.toggle('snap',snap);if(snap)snaps();panel(el('div',{className:'love'}));scene?.fit?.();const P=$('panel'),W=P.clientWidth,H=P.clientHeight,tiny=H<560,ew=Math.min(W-(W<600?14:28),470),eh=Math.round(Math.min(ew*.6,H*(tiny?.28:W<600&&innerWidth<=860?.26:.3))),pw=Math.round(ew*(W<600?.95:.88)),slim=W<600||tiny,safe=slim?6:30,low=H-(snap&&innerWidth<=860?4:slim?42:snap?52:70),
   mk=(t,c)=>{const v=el('span'),r=el('span',{className:'rest',textContent:t}),p=el(c==='h'?'h1':'p',{className:c},v,r);return{p,v,r,t,c}},parts=[mk(`ถึง ${cfg.dear||cfg.to}`,'h'),...cfg.msg.split('\n\n').map(t=>mk(t,'m')),...(cfg.sign||cfg.from?[mk(cfg.sign||`จาก ${cfg.from}`,'s')]:[])],
   text=el('div',{className:'text',tabIndex:-1},...parts.map(p=>p.p)),sheet=el('article',{className:'sheet'},text),slot=el('div',{className:'slot'},sheet),i=c=>el('i',{className:c}),back=i('back'),flap=i('flap'),front=i('front'),wax=el('div',{className:'wax'},heart(Math.round(eh*.36))),again=btn('ดูอีกครั้ง',()=>act('fire'),'sub'),
   rear=el('div',{className:'env'},back),fore=el('div',{className:'env fore'},front,flap,wax),box=el('div',{className:'love'},rear,slot,fore,again);again.style.visibility='hidden';
@@ -350,7 +365,7 @@ start();
 const FILM={fire:HOLD,grow:14};
 function film(){const v=$('v');let m='',seen=0,src='';$('stage').classList.add('film');const go=()=>v.play().catch(e=>{if(e.name==='NotAllowedError')foot(btn('แตะเพื่อเล่น',()=>{foot();v.play()},'sub'))}),
  // แนวตั้งกับแนวนอนใช้คนละไฟล์
- load=()=>{const n=`${m}-${$('stage').clientWidth<$('stage').clientHeight*.8?'tall':'wide'}.mp4?19`;if(n===src)return false;v.src=src=n;return true};
+ load=()=>{const n=`${m}-${$('stage').clientWidth<$('stage').clientHeight*.8&&!(stage==='letter'&&innerWidth>860&&innerWidth>=innerHeight)?'tall':'wide'}.mp4?19`;if(n===src)return false;v.src=src=n;return true};
  v.muted=true;v.onerror=()=>{scene=null;$('stage').classList.remove('film');$('stage').classList.add('flat')};v.onended=()=>{seen=99;v.currentTime=FILM[m];go()};
  const fit=()=>{if(!m)return;const t=v.currentTime;if(load()){v.addEventListener('loadedmetadata',()=>{v.currentTime=t},{once:true});go()}};addEventListener('resize',fit);
  return{play(n){if(n==='idle')return;m=n;seen=0;if(!load())v.currentTime=0;go()},at(s){v.currentTime=s},time:()=>Math.max(seen,v.currentTime),fit}}
